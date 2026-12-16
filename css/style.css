@@ -7,22 +7,22 @@
   /* Fondo tipo washi / papel antiguo */
   --bg: #F4F1EB;
   --bg-elevated: #F9F7F3;
-  
+
   /* Texto: carbón suave, nunca negro puro */
   --text: #2E2A26;
   --text-muted: #6B6560;
   --text-faint: #9A948C;
-  
+
   /* Acentos terrosos / piedra */
-  --accent: #8C7355;       /* arcilla / madera */
+  --accent: #8C7355;
   --accent-soft: #C4B5A0;
   --border: #E0D9CF;
   --shadow: rgba(46, 42, 38, 0.06);
-  
+
   /* Tipografía */
   --font-sans: "Noto Sans JP", system-ui, -apple-system, sans-serif;
   --font-serif: "Noto Serif JP", "Times New Roman", serif;
-  
+
   /* Espaciado generoso */
   --space-xs: 0.5rem;
   --space-sm: 1rem;
@@ -30,7 +30,7 @@
   --space-lg: 2.5rem;
   --space-xl: 4rem;
   --space-2xl: 6rem;
-  
+
   --radius: 2px;
   --transition: 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
@@ -72,39 +72,63 @@ body {
 .header-inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0.9rem var(--space-md);
+  padding: 0.85rem var(--space-md);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   font-family: var(--font-serif);
   font-weight: 400;
   font-size: 1.05rem;
   letter-spacing: 0.04em;
   color: var(--text);
   text-decoration: none;
-  transition: color var(--transition);
+  transition: color var(--transition), opacity var(--transition);
 }
 
 .logo:hover {
   color: var(--accent);
 }
 
-.header-meta {
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  font-weight: 400;
+.logo-img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.instagram-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  transition: border-color var(--transition), color var(--transition), background var(--transition);
+}
+
+.instagram-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg);
 }
 
 /* ---------- Banner pequeño ---------- */
 .banner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--space-2xl) var(--space-md) var(--space-xl);
+  padding: var(--space-2xl) var(--space-md) var(--space-lg);
   text-align: center;
 }
 
@@ -119,16 +143,7 @@ body {
   font-size: clamp(1.75rem, 4vw, 2.4rem);
   letter-spacing: 0.02em;
   color: var(--text);
-  margin-bottom: var(--space-sm);
   line-height: 1.3;
-}
-
-.banner-subtitle {
-  font-size: 0.85rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  font-weight: 400;
 }
 
 /* ---------- Galería ---------- */
@@ -140,19 +155,11 @@ body {
 
 .gallery-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: baseline;
   margin-bottom: var(--space-lg);
   padding-bottom: var(--space-sm);
   border-bottom: 1px solid var(--border);
-}
-
-.section-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: 1.1rem;
-  letter-spacing: 0.06em;
-  color: var(--text);
 }
 
 .section-count {
@@ -263,18 +270,19 @@ body {
   letter-spacing: 0.06em;
 }
 
-/* ---------- Lightbox ---------- */
+/* ---------- Lightbox y Zoom ---------- */
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: color-mix(in srgb, var(--text) 88%, transparent);
+  background: color-mix(in srgb, var(--text) 90%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s ease, visibility 0.3s ease;
+  user-select: none;
 }
 
 .lightbox[aria-hidden="false"],
@@ -284,25 +292,93 @@ body {
 }
 
 .lightbox-content {
-  max-width: min(90vw, 1100px);
-  max-height: 85vh;
+  width: min(90vw, 1100px);
+  height: 82vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  position: relative;
 }
 
 .lightbox-content img {
   max-width: 100%;
-  max-height: 85vh;
+  max-height: 100%;
   object-fit: contain;
   border-radius: var(--radius);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  transform-origin: center center;
+  transition: transform 0.15s ease-out;
+  cursor: zoom-in;
+}
+
+.lightbox-content img.is-zoomed {
+  cursor: grab;
+  transition: none;
+}
+
+.lightbox-content img.is-dragging {
+  cursor: grabbing;
+}
+
+.lightbox-zoom-controls {
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1010;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(46, 42, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--bg);
+  font-size: 0.8rem;
+}
+
+.zoom-btn {
+  background: transparent;
+  border: none;
+  color: var(--bg);
+  cursor: pointer;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.zoom-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.zoom-btn.zoom-reset {
+  border-radius: 999px;
+  padding: 0 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.zoom-level {
+  min-width: 3.1rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
 }
 
 .lightbox-close,
 .lightbox-prev,
 .lightbox-next {
   position: absolute;
+  z-index: 1010;
   background: none;
   border: none;
   color: var(--bg);
@@ -310,7 +386,7 @@ body {
   cursor: pointer;
   padding: 0.5rem 1rem;
   line-height: 1;
-  opacity: 0.7;
+  opacity: 0.75;
   transition: opacity var(--transition);
   font-family: var(--font-sans);
   font-weight: 300;
@@ -323,7 +399,7 @@ body {
 }
 
 .lightbox-close {
-  top: 1.25rem;
+  top: 1.1rem;
   right: 1.25rem;
   font-size: 2.2rem;
 }
@@ -344,13 +420,13 @@ body {
 
 .lightbox-counter {
   position: absolute;
-  bottom: 1.5rem;
+  bottom: 1.25rem;
   left: 50%;
   transform: translateX(-50%);
   color: var(--bg);
   font-size: 0.8rem;
   letter-spacing: 0.08em;
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 /* ---------- Responsive ---------- */
@@ -361,12 +437,26 @@ body {
   }
 
   .banner {
-    padding: var(--space-xl) var(--space-md) var(--space-lg);
+    padding: var(--space-xl) var(--space-md) var(--space-md);
+  }
+
+  .instagram-btn span {
+    display: none;
+  }
+
+  .instagram-btn {
+    padding: 0.45rem;
+  }
+
+  .lightbox-zoom-controls {
+    top: auto;
+    bottom: 3.2rem;
   }
 
   .lightbox-prev,
   .lightbox-next {
     font-size: 2rem;
+    padding: 0.4rem 0.65rem;
   }
 
   .lightbox-close {
