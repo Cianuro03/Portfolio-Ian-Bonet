@@ -8,8 +8,6 @@
   "use strict";
 
   // ========== CONFIGURACIÓN ==========
-  // Si no usas el script generate.py, edita este array manualmente.
-  // Solo pon el nombre del archivo (debe estar en /images/)
   const FALLBACK_PHOTOS = [
     // Ejemplo:
     // "foto-01.jpg",
@@ -22,7 +20,9 @@
   const countEl = document.getElementById("photo-count");
   const sortSelect = document.getElementById("gallery-sort");
   const lightbox = document.getElementById("lightbox");
+  const lightboxContent = document.getElementById("lightbox-content");
   const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxCaption = document.getElementById("lightbox-caption");
   const lightboxCounter = document.getElementById("lightbox-counter");
   const btnClose = lightbox.querySelector(".lightbox-close");
   const btnPrev = lightbox.querySelector(".lightbox-prev");
@@ -187,7 +187,7 @@
       item.className = "gallery-item";
       item.setAttribute("role", "button");
       item.setAttribute("tabindex", "0");
-      item.setAttribute("aria-label", `Ver foto ${index + 1}`);
+      item.setAttribute("aria-label", photo.alt || `Ver foto ${index + 1}`);
 
       const img = document.createElement("img");
       const src =
@@ -245,6 +245,9 @@
         : `images/${photo.src}`;
     lightboxImg.src = src;
     lightboxImg.alt = photo.alt || `Fotografía ${currentIndex + 1}`;
+    if (lightboxCaption) {
+      lightboxCaption.textContent = photo.alt || "";
+    }
     lightboxCounter.textContent = `${currentIndex + 1} / ${photos.length}`;
   }
 
@@ -272,7 +275,9 @@
   btnNext.addEventListener("click", showNext);
 
   lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox) closeLightbox();
+    if (e.target === lightbox || e.target === lightboxContent) {
+      closeLightbox();
+    }
   });
 
   if (zoomInBtn) {
