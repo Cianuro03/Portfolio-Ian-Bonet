@@ -13,10 +13,7 @@
 <body>
   <header class="header">
     <div class="header-inner">
-      <a href="#" class="logo" aria-label="Inicio - Ian Bonet">
-        <img src="img/logo.jpg" alt="Logo Ian Bonet" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
-        <span class="logo-text" style="display: none;">Ian Bonet</span>
-      </a>
+      <a href="#" class="logo" aria-label="Inicio - Ian Bonet">Ian Bonet</a>
 
       <a href="https://www.instagram.com/ian003_/" target="_blank" rel="noopener noreferrer" class="instagram-btn" aria-label="Instagram">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -32,14 +29,35 @@
   <main>
     <section class="banner">
       <div class="banner-content">
-        <h1 class="banner-title">Galería</h1>
+        <img src="img/logo.jpg" alt="Logo Ian Bonet" class="banner-logo">
       </div>
     </section>
 
     <section class="gallery-section" id="galeria">
       <div class="gallery-header">
-        <p class="section-count" id="photo-count"></p>
+        <div class="gallery-heading">
+          <h1 class="section-title">Galería</h1>
+          <p class="section-count" id="photo-count"></p>
+        </div>
+
+        <div class="sort-control">
+          <label for="gallery-sort" class="sort-btn" title="Ordenar fotografías">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="6" y1="12" x2="18" y2="12"></line>
+              <line x1="9" y1="18" x2="15" y2="18"></line>
+            </svg>
+            <select id="gallery-sort" class="sort-select" aria-label="Ordenar galería">
+              <option value="default">Orden original</option>
+              <option value="newest">Más recientes</option>
+              <option value="oldest">Más antiguas</option>
+              <option value="name-asc">Nombre (A–Z)</option>
+              <option value="name-desc">Nombre (Z–A)</option>
+            </select>
+          </label>
+        </div>
       </div>
+
       <div class="gallery" id="gallery" aria-live="polite">
         <!-- Las imágenes se cargan dinámicamente -->
       </div>
@@ -52,7 +70,7 @@
 
   <!-- Lightbox con controles de zoom -->
   <div class="lightbox" id="lightbox" hidden>
-    <button class="lightbox-close" id="lightbox-close" aria-label="Cerrar">&times;</button>
+    <button class="lightbox-close" id="lightbox-close" aria-label="Cerrar">×</button>
     <button class="lightbox-prev" id="lightbox-prev" aria-label="Anterior">‹</button>
     <button class="lightbox-next" id="lightbox-next" aria-label="Siguiente">›</button>
 

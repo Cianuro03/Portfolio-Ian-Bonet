@@ -20,6 +20,7 @@
   // ========== ELEMENTOS ==========
   const galleryEl = document.getElementById("gallery");
   const countEl = document.getElementById("photo-count");
+  const sortSelect = document.getElementById("gallery-sort");
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCounter = document.getElementById("lightbox-counter");
@@ -34,6 +35,7 @@
   const zoomResetBtn = document.getElementById("zoom-reset");
   const zoomLevelLabel = document.getElementById("zoom-level");
 
+  let originalPhotos = [];
   let photos = [];
   let currentIndex = 0;
 
@@ -78,28 +80,79 @@
     applyZoom();
   }
 
+  // ========== ORDENACIÓN ==========
+  function getPhotoTimestamp(photo) {
+    if (photo.date) {
+      const parsed = Date.parse(photo.date);
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    return null;
+  }
+
+  function getSortedPhotos(mode) {
+    const list = [...originalPhotos];
+
+    if (mode === "newest") {
+      return list.sort((a, b) => {
+        const timeA = getPhotoTimestamp(a);
+        const timeB = getPhotoTimestamp(b);
+        if (timeA !== null && timeB !== null) return timeB - timeA;
+        if (timeA !== null) return -1;
+        if (timeB !== null) return 1;
+        return b._originalIndex - a._originalIndex;
+      });
+    }
+
+    if (mode === "oldest") {
+      return list.sort((a, b) => {
+        const timeA = getPhotoTimestamp(a);
+        const timeB = getPhotoTimestamp(b);
+        if (timeA !== null && timeB !== null) return timeA - timeB;
+        if (timeA !== null) return -1;
+        if (timeB !== null) return 1;
+        return a._originalIndex - b._originalIndex;
+      });
+    }
+
+    if (mode === "name-asc" || mode === "name-desc") {
+      const dir = mode === "name-asc" ? 1 : -1;
+      return list.sort((a, b) => {
+        const labelA = (a.alt || a.src || "").toLowerCase();
+        const labelB = (b.alt || b.src || "").toLowerCase();
+        return labelA.localeCompare(labelB, "es") * dir;
+      });
+    }
+
+    return list.sort((a, b) => a._originalIndex - b._originalIndex);
+  }
+
+  function applySort(mode) {
+    photos = getSortedPhotos(mode);
+    renderGallery();
+  }
+
   // ========== CARGA DE FOTOS ==========
   async function loadPhotos() {
     try {
       const res = await fetch("data/photos.json", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        // Acepta tanto array de strings como array de objetos {src, alt?}
-        photos = data.map((item) =>
-          typeof item === "string" ? { src: item, alt: "" } : item
-        );
+        originalPhotos = data.map((item, idx) => {
+          const base = typeof item === "string" ? { src: item, alt: "" } : { ...item };
+          return { ...base, _originalIndex: idx };
+        });
       } else {
         throw new Error("JSON no encontrado");
       }
     } catch (err) {
-      // Fallback al array hardcodeado
-      photos = FALLBACK_PHOTOS.map((name) => ({
+      originalPhotos = FALLBACK_PHOTOS.map((name, idx) => ({
         src: name,
         alt: name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
+        _originalIndex: idx,
       }));
     }
 
-    renderGallery();
+    applySort(sortSelect ? sortSelect.value : "default");
   }
 
   // ========== RENDER ==========
@@ -133,7 +186,6 @@
       item.setAttribute("aria-label", `Ver foto ${index + 1}`);
 
       const img = document.createElement("img");
-      // Las rutas vienen solo con el nombre → las prefijamos
       const src =
         photo.src.startsWith("http") || photo.src.startsWith("images/")
           ? photo.src
@@ -147,7 +199,6 @@
         img.classList.add("loaded");
       });
 
-      // Si ya está en caché
       if (img.complete) img.classList.add("loaded");
 
       item.appendChild(img);
@@ -205,7 +256,13 @@
     updateLightbox();
   }
 
-  // ========== EVENTOS LIGHTBOX ==========
+  // ========== EVENTOS ==========
+  if (sortSelect) {
+    sortSelect.addEventListener("change", (e) => {
+      applySort(e.target.value);
+    });
+  }
+
   btnClose.addEventListener("click", closeLightbox);
   btnPrev.addEventListener("click", showPrev);
   btnNext.addEventListener("click", showNext);
@@ -214,7 +271,6 @@
     if (e.target === lightbox) closeLightbox();
   });
 
-  // Botones de zoom
   if (zoomInBtn) {
     zoomInBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -236,7 +292,6 @@
     });
   }
 
-  // Doble clic en la imagen para hacer zoom o restablecer
   lightboxImg.addEventListener("dblclick", (e) => {
     e.stopPropagation();
     if (scale > 1) {
@@ -246,7 +301,6 @@
     }
   });
 
-  // Zoom con la rueda del ratón
   lightboxImg.addEventListener(
     "wheel",
     (e) => {
@@ -259,7 +313,6 @@
     { passive: false }
   );
 
-  // Arrastrar imagen cuando tiene zoom
   lightboxImg.addEventListener("mousedown", (e) => {
     if (scale <= 1) return;
     e.preventDefault();
@@ -282,7 +335,6 @@
     lightboxImg.classList.remove("is-dragging");
   });
 
-  // Atajos de teclado
   document.addEventListener("keydown", (e) => {
     if (lightbox.hidden) return;
     if (e.key === "Escape") closeLightbox();
