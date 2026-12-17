@@ -3,19 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio · Galería</title>
-  <meta name="description" content="Portfolio fotográfico minimalista">
+  <title>Ian Bonet · Portfolio Fotográfico</title>
+  <meta name="description" content="Portfolio fotográfico de Ian Bonet: naturaleza, montaña y fotografía minimalista.">
+
+  <!-- Vista previa al compartir enlace (Open Graph) -->
+  <meta property="og:title" content="Ian Bonet · Portfolio Fotográfico">
+  <meta property="og:description" content="Galería fotográfica minimalista de Ian Bonet.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="img/logo.jpg">
+
+  <!-- Favicon estilo sello hanko integrado -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='6' fill='%23F4F1EB' stroke='%239E3B2B' stroke-width='5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='serif' font-size='26' fill='%239E3B2B'%3EIB%3C/text%3E%3C/svg%3E">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a href="#galeria" class="skip-link">Ir a la galería</a>
+
   <header class="header">
     <div class="header-inner">
       <a href="#" class="logo" aria-label="Inicio - Ian Bonet">Ian Bonet</a>
 
-      <a href="https://www.instagram.com/ian003_/" target="_blank" rel="noopener noreferrer" class="instagram-btn" aria-label="Instagram">
+      <a href="https://www.instagram.com/ian003_/" target="_blank" rel="noopener noreferrer" class="instagram-btn" aria-label="Instagram de Ian Bonet">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
           <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
@@ -29,7 +41,8 @@
   <main>
     <section class="banner">
       <div class="banner-content">
-        <img src="img/logo.jpg" alt="Logo Ian Bonet" class="banner-logo">
+        <img src="img/logo.jpg" alt="Sello Ian Bonet" class="banner-logo">
+        <p class="banner-subtitle">Fotografía · Naturaleza · Montaña</p>
       </div>
     </section>
 
@@ -65,11 +78,18 @@
   </main>
 
   <footer class="footer">
-    <p>© <span id="year"></span> · Hecho con calma</p>
+    <div class="footer-inner">
+      <p>© <span id="year"></span> Ian Bonet · Todos los derechos reservados</p>
+      <div class="footer-links">
+        <a href="https://www.instagram.com/ian003_/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <span aria-hidden="true">·</span>
+        <a href="#" class="back-to-top">Subir ↑</a>
+      </div>
+    </div>
   </footer>
 
   <!-- Lightbox con controles de zoom -->
-  <div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Visor de fotografías">
     <button class="lightbox-close" id="lightbox-close" aria-label="Cerrar">×</button>
     <button class="lightbox-prev" id="lightbox-prev" aria-label="Anterior">‹</button>
     <button class="lightbox-next" id="lightbox-next" aria-label="Siguiente">›</button>

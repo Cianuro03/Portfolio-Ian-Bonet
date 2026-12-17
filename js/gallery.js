@@ -47,6 +47,10 @@
   let startX = 0;
   let startY = 0;
 
+  // Estado swipe en móvil
+  let touchStartX = 0;
+  let touchEndX = 0;
+
   // Año en el footer
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
@@ -334,6 +338,39 @@
     isDragging = false;
     lightboxImg.classList.remove("is-dragging");
   });
+
+  // Deslizar (swipe) en móvil para cambiar de foto cuando no hay zoom
+  lightboxImg.addEventListener(
+    "touchstart",
+    (e) => {
+      if (scale > 1 || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchEndX = touchStartX;
+    },
+    { passive: true }
+  );
+
+  lightboxImg.addEventListener(
+    "touchmove",
+    (e) => {
+      if (scale > 1 || e.touches.length !== 1) return;
+      touchEndX = e.touches[0].clientX;
+    },
+    { passive: true }
+  );
+
+  lightboxImg.addEventListener(
+    "touchend",
+    () => {
+      if (scale > 1) return;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) showNext();
+        else showPrev();
+      }
+    },
+    { passive: true }
+  );
 
   document.addEventListener("keydown", (e) => {
     if (lightbox.hidden) return;
