@@ -1,21 +1,12 @@
 /**
- * Galería minimalista
- * Carga fotos desde data/photos.json (generado por el script)
- * o desde el array de respaldo si el JSON no existe.
+ * Galería minimalista — optimizada para carga y scroll fluido
  */
 
 (function () {
   "use strict";
 
-  // ========== CONFIGURACIÓN ==========
-  const FALLBACK_PHOTOS = [
-    // Ejemplo:
-    // "foto-01.jpg",
-    // "atardecer.jpg",
-    // "calle-tokio.jpg",
-  ];
+  const FALLBACK_PHOTOS = [];
 
-  // ========== ELEMENTOS ==========
   const galleryEl = document.getElementById("gallery");
   const countEl = document.getElementById("photo-count");
   const sortSelect = document.getElementById("gallery-sort");
@@ -29,7 +20,6 @@
   const btnNext = lightbox.querySelector(".lightbox-next");
   const yearEl = document.getElementById("year");
 
-  // Controles de zoom
   const zoomInBtn = document.getElementById("zoom-in");
   const zoomOutBtn = document.getElementById("zoom-out");
   const zoomResetBtn = document.getElementById("zoom-reset");
@@ -39,30 +29,33 @@
   let photos = [];
   let currentIndex = 0;
 
-  // Estado del zoom
   let scale = 1;
   let translateX = 0;
   let translateY = 0;
   let isDragging = false;
   let startX = 0;
   let startY = 0;
+  let rafId = null;
 
-  // Estado swipe en móvil
   let touchStartX = 0;
   let touchEndX = 0;
 
-  // Año en el footer
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  // ========== ZOOM ==========
+  function resolveSrc(rawSrc) {
+    return rawSrc.startsWith("http") || rawSrc.startsWith("images/")
+      ? rawSrc
+      : `images/${rawSrc}`;
+  }
+
   function applyZoom() {
     if (scale <= 1) {
       translateX = 0;
       translateY = 0;
-      lightboxImg.style.transform = "translate(0px, 0px) scale(1)";
+      lightboxImg.style.transform = "translate3d(0px, 0px, 0) scale(1)";
       lightboxImg.classList.remove("is-zoomed", "is-dragging");
     } else {
-      lightboxImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+      lightboxImg.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`;
       lightboxImg.classList.add("is-zoomed");
     }
 
@@ -81,10 +74,13 @@
     translateX = 0;
     translateY = 0;
     isDragging = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     applyZoom();
   }
 
-  // ========== ORDENACIÓN ==========
   function getPhotoTimestamp(photo) {
     if (photo.date) {
       const parsed = Date.parse(photo.date);
@@ -96,25 +92,19 @@
   function getSortedPhotos(mode) {
     const list = [...originalPhotos];
 
-    if (mode === "newest") {
+    if (mode === "newest" || mode === "oldest") {
+      const isNewest = mode === "newest";
       return list.sort((a, b) => {
         const timeA = getPhotoTimestamp(a);
         const timeB = getPhotoTimestamp(b);
-        if (timeA !== null && timeB !== null) return timeB - timeA;
+        if (timeA !== null && timeB !== null) {
+          return isNewest ? timeB - timeA : timeA - timeB;
+        }
         if (timeA !== null) return -1;
         if (timeB !== null) return 1;
-        return b._originalIndex - a._originalIndex;
-      });
-    }
-
-    if (mode === "oldest") {
-      return list.sort((a, b) => {
-        const timeA = getPhotoTimestamp(a);
-        const timeB = getPhotoTimestamp(b);
-        if (timeA !== null && timeB !== null) return timeA - timeB;
-        if (timeA !== null) return -1;
-        if (timeB !== null) return 1;
-        return a._originalIndex - b._originalIndex;
+        return isNewest
+          ? b._originalIndex - a._originalIndex
+          : a._originalIndex - b._originalIndex;
       });
     }
 
@@ -135,7 +125,6 @@
     renderGallery();
   }
 
-  // ========== CARGA DE FOTOS ==========
   async function loadPhotos() {
     try {
       const res = await fetch("data/photos.json", { cache: "no-store" });
@@ -148,7 +137,7 @@
       } else {
         throw new Error("JSON no encontrado");
       }
-    } catch (err) {
+    } catch (_) {
       originalPhotos = FALLBACK_PHOTOS.map((name, idx) => ({
         src: name,
         alt: name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
@@ -159,7 +148,11 @@
     applySort(sortSelect ? sortSelect.value : "default");
   }
 
-  // ========== RENDER ==========
+  function markLoaded(item, img) {
+    img.classList.add("loaded");
+    item.classList.add("is-loaded");
+  }
+
   function renderGallery() {
     galleryEl.innerHTML = "";
 
@@ -182,6 +175,8 @@
       countEl.textContent = `${photos.length} ${photos.length === 1 ? "foto" : "fotos"}`;
     }
 
+    const fragment = document.createDocumentFragment();
+
     photos.forEach((photo, index) => {
       const item = document.createElement("div");
       item.className = "gallery-item";
@@ -190,20 +185,13 @@
       item.setAttribute("aria-label", photo.alt || `Ver foto ${index + 1}`);
 
       const img = document.createElement("img");
-      const src =
-        photo.src.startsWith("http") || photo.src.startsWith("images/")
-          ? photo.src
-          : `images/${photo.src}`;
-      img.src = src;
+      img.src = resolveSrc(photo.src);
       img.alt = photo.alt || `Fotografía ${index + 1}`;
-      img.loading = index < 6 ? "eager" : "lazy";
+      img.loading = index < 4 ? "eager" : "lazy";
       img.decoding = "async";
 
-      img.addEventListener("load", () => {
-        img.classList.add("loaded");
-      });
-
-      if (img.complete) img.classList.add("loaded");
+      img.addEventListener("load", () => markLoaded(item, img), { once: true });
+      if (img.complete) markLoaded(item, img);
 
       item.appendChild(img);
 
@@ -215,11 +203,12 @@
         }
       });
 
-      galleryEl.appendChild(item);
+      fragment.appendChild(item);
     });
+
+    galleryEl.appendChild(fragment);
   }
 
-  // ========== LIGHTBOX ==========
   function openLightbox(index) {
     currentIndex = index;
     resetZoom();
@@ -239,11 +228,7 @@
 
   function updateLightbox() {
     const photo = photos[currentIndex];
-    const src =
-      photo.src.startsWith("http") || photo.src.startsWith("images/")
-        ? photo.src
-        : `images/${photo.src}`;
-    lightboxImg.src = src;
+    lightboxImg.src = resolveSrc(photo.src);
     lightboxImg.alt = photo.alt || `Fotografía ${currentIndex + 1}`;
     if (lightboxCaption) {
       lightboxCaption.textContent = photo.alt || "";
@@ -263,11 +248,8 @@
     updateLightbox();
   }
 
-  // ========== EVENTOS ==========
   if (sortSelect) {
-    sortSelect.addEventListener("change", (e) => {
-      applySort(e.target.value);
-    });
+    sortSelect.addEventListener("change", (e) => applySort(e.target.value));
   }
 
   btnClose.addEventListener("click", closeLightbox);
@@ -303,11 +285,8 @@
 
   lightboxImg.addEventListener("dblclick", (e) => {
     e.stopPropagation();
-    if (scale > 1) {
-      resetZoom();
-    } else {
-      setZoom(2);
-    }
+    if (scale > 1) resetZoom();
+    else setZoom(2);
   });
 
   lightboxImg.addEventListener(
@@ -316,8 +295,7 @@
       if (lightbox.hidden) return;
       e.preventDefault();
       e.stopPropagation();
-      const delta = e.deltaY < 0 ? 0.25 : -0.25;
-      setZoom(scale + delta);
+      setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25));
     },
     { passive: false }
   );
@@ -335,7 +313,12 @@
     if (!isDragging) return;
     translateX = e.clientX - startX;
     translateY = e.clientY - startY;
-    lightboxImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    if (!rafId) {
+      rafId = requestAnimationFrame(() => {
+        lightboxImg.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`;
+        rafId = null;
+      });
+    }
   });
 
   window.addEventListener("mouseup", () => {
@@ -344,7 +327,6 @@
     lightboxImg.classList.remove("is-dragging");
   });
 
-  // Deslizar (swipe) en móvil para cambiar de foto cuando no hay zoom
   lightboxImg.addEventListener(
     "touchstart",
     (e) => {
@@ -387,6 +369,5 @@
     if (e.key === "0") resetZoom();
   });
 
-  // ========== INICIO ==========
   loadPhotos();
 })();
